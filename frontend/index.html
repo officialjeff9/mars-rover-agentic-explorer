@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mars Rover Agentic Explorer</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header>
+    <div><p class="eyebrow">MARS EXPLORATION COMMAND // ROVER-01</p><h1>Mars Rover Agentic Explorer</h1><p class="subtitle">You are the Rover Commander. AI subsystems propose commands; you decide which to execute.</p></div>
+    <button id="resetButton" class="ghost">Reset mission</button>
+  </header>
+  <main>
+    <section class="command-panel cockpit-panel" aria-labelledby="telemetryTitle">
+      <div class="panel-label">ROVER-01 // LIVE FEED</div><div class="section-heading"><h2 id="telemetryTitle">Status &amp; Telemetry</h2><span id="turnLabel">Sol —</span></div>
+      <div class="weather"><span id="weatherIcon" aria-hidden="true">☀</span><div><strong id="weatherName">Loading weather</strong><p id="weatherDescription"></p></div></div>
+      <div class="rover-camera" aria-label="ROVER-01 external camera">
+        <div class="camera-label">ROVER-01 // EXTERNAL CAMERA</div>
+        <svg class="camera-rover" viewBox="0 0 120 78" role="img" aria-label="Rover silhouette"><path d="M34 45h49l8 12H25l9-12Zm13-23h25l7 22H40l7-22Zm9-12h8v12h-8zM34 58a8 8 0 1 0 0 16 8 8 0 0 0 0-16Zm48 0a8 8 0 1 0 0 16 8 8 0 0 0 0-16Z"/><path d="M19 41h21M79 37h20M88 18h20" class="camera-arm"/></svg>
+      </div>
+      <div id="stats" class="stats" aria-label="Rover systems telemetry"></div>
+      <p id="discoveries" class="discoveries" aria-live="polite"></p>
+      <p id="turnLog" class="turn-log" aria-live="polite"></p>
+    </section>
+    <section class="map-area cockpit-panel" aria-labelledby="mapTitle">
+      <div class="panel-label">FORWARD SENSOR ARRAY</div><div class="section-heading"><h2 id="mapTitle">External View / Operational Map</h2><span id="mapStatus">SCAN MODE</span></div>
+      <div class="horizon-banner" aria-hidden="true"><span>SECTOR HORIZON // VISIBILITY LINK ACTIVE</span></div>
+      <div id="grid" class="grid" aria-label="Rover operational map of surrounding Mars sector"></div>
+      <p class="legend">▣ rover &nbsp; ● rock field &nbsp; ❄ ice deposit &nbsp; ◆ mineral vein &nbsp; · regolith &nbsp; ? unknown</p>
+    </section>
+    <aside class="decisions cockpit-panel" aria-labelledby="consoleTitle">
+      <div class="panel-label">AGENTIC CONTROL LINK</div><div class="section-heading"><h2 id="consoleTitle">AI Subsystem Console</h2><span id="selectedCount">0 queued</span></div>
+      <p class="proposal-intro">Subsystems evaluate the sector independently. Click a card to queue a command, then press “Apply commands · Next Sol”.</p>
+      <div id="suggestions" class="suggestion-list"></div>
+      <button id="nextTurnButton" class="primary" disabled>Apply commands · Next Sol</button><p id="selectionHelp" class="selection-help" aria-live="polite">Queue at least one subsystem command to advance.</p>
+    </aside>
+  </main>
+  <section class="mission-control cockpit-panel" aria-labelledby="missionControlTitle"><div class="panel-label">LONG-RANGE UPLINK</div><h2 id="missionControlTitle">Deep Space Mission Control</h2><p class="control-note">Ask about rover condition, weather exposure, or the next exploration decision.</p><form id="explainForm"><input id="questionInput" placeholder="Is this a safe sol to scan for ice?" aria-label="Question for Deep Space Mission Control" /><button class="primary" type="submit">Transmit</button></form><p id="analysisStatus" class="analysis-status" aria-live="polite"></p><p id="explanation" class="explanation" aria-live="polite"><strong>Deep Space Mission Control:</strong> Uplink standing by.</p></section>
+  <script src="app.js"></script>
+</body>
+</html>
