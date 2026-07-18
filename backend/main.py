@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Optional
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
@@ -409,8 +410,16 @@ def apply_upkeep(game: GameResponse) -> None:
     game.colony.happiness = clamp(game.colony.happiness + morale_change - max(0, game.colony.risk - 65) * 0.05)
     game.rover.status = "idle"
 
-
 app = FastAPI(title="Mars Rover Agentic Explorer")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
 GAME = fresh_game()
 
 
@@ -422,19 +431,37 @@ def get_state() -> GameResponse:
 @app.post("/next_turn", response_model=GameResponse)
 def next_turn(request: TurnRequest) -> GameResponse:
     global GAME
+    # Apply up to four accepted subsystem actions for this Sol.
     for action in request.accepted_actions[:4]:  # One decision per faction keeps each turn legible.
         apply_action(GAME, action)
+
+    # Keep only the last few log lines so the UI feed stays compact.
     GAME.turn_log = GAME.turn_log[-6:]
+
+    # Apply environmental + upkeep effects for this Sol.
     apply_upkeep(GAME)
-    GAME.weather = generate_weather_event_with_gpt56(GAME.weather)
+
+    # Advance weather, optionally using GPT‑5.6 Terra to narrate the event.
+    GAME.weather = generate_weather_event_with_gpt56(GAME.weather, GAME.colony.turn + 1)
+
+    # Advance the mission counter and regenerate AI subsystem proposals.
     GAME.colony.turn += 1
     GAME.suggestions = generate_all_suggestions(GAME)
+
     return GAME
 
 
 @app.post("/explain")
 def explain(request: ExplainRequest) -> dict[str, str]:
-    return {"explanation": explain_state_with_gpt56(GAME.colony, GAME.weather, GAME.grid, GAME.turn_log, request.question)}
+    return {
+        "explanation": explain_state_with_gpt56(
+            GAME.colony,
+            GAME.weather,
+            GAME.grid,
+            GAME.turn_log,
+            request.question,
+        )
+    }
 
 
 @app.post("/reset", response_model=GameResponse)
@@ -442,6 +469,11 @@ def reset() -> GameResponse:
     global GAME
     GAME = fresh_game()
     return GAME
+
+
+# Mount static files last: a root mount would otherwise capture /state and the
+# other API routes before FastAPI gets a chance to match them.
+app.mount("/", StaticFiles(directory=ROOT_DIR / "frontend", html=True), name="frontend")
 
 
 # Mount static files last: a root mount would otherwise capture /state and the

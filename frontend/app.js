@@ -7,7 +7,8 @@ const weatherIcons = { clear: "☀", dust_storm: "≋", night_freeze: "❄", sol
 const moduleLabels = { habitat: "sensor mast", oxygen_dome: "life-support canister", solar_array: "solar mast", greenhouse: "thermal biofilter" };
 
 async function api(path, options = {}) {
-  const response = await fetch(path, { headers: { "Content-Type": "application/json" }, ...options });
+  const url = path.startsWith('http') ? path : `http://127.0.0.1:8000${path}`;
+  const response = await fetch(url, { headers: { "Content-Type": "application/json" }, ...options });
   if (!response.ok) throw new Error(`Request failed: ${response.status}`);
   return response.json();
 }
@@ -98,7 +99,16 @@ document.querySelector('#nextTurnButton').addEventListener('click', async () => 
   const button = document.querySelector('#nextTurnButton'); button.disabled = true; button.textContent = 'Executing command queue…';
   try {
     const previousGame = game;
-    const nextGame = await api('/next_turn', { method: 'POST', body: JSON.stringify({ accepted_actions: chosen }) });
+    const payload = { commands: chosen, accepted_actions: chosen };
+    console.log("Sending next_turn", payload);
+    const response = await fetch("http://127.0.0.1:8000/next_turn", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!response.ok) throw new Error(`Request failed: ${response.status}`);
+    const nextGame = await response.json();
+    console.log("Received next_turn response", nextGame);
     mapFeedback = commandResults(previousGame, nextGame, chosen);
     roverMotion = previousGame.rover.x !== nextGame.rover.x || previousGame.rover.y !== nextGame.rover.y
       ? { from: { x: previousGame.rover.x, y: previousGame.rover.y }, to: { x: nextGame.rover.x, y: nextGame.rover.y } }
@@ -118,7 +128,11 @@ document.querySelector('#nextTurnButton').addEventListener('click', async () => 
       });
     }, 650);
   }
-  catch (error) { document.querySelector('#selectionHelp').textContent = 'Command link interrupted. Try the queue again.'; document.querySelector('#selectionHelp').hidden = false; }
+  catch (error) {
+    console.error("Error during next_turn:", error);
+    document.querySelector('#selectionHelp').textContent = 'Command link interrupted. Try the queue again.';
+    document.querySelector('#selectionHelp').hidden = false;
+  }
   finally { button.textContent = 'Apply commands · Next Sol'; updateSelectionCount(); }
 });
 document.querySelector('#resetButton').addEventListener('click', async () => { game = await api('/reset', { method: 'POST' }); document.querySelector('#analysisStatus').textContent = ''; document.querySelector('#explanation').innerHTML = '<strong>Deep Space Mission Control:</strong> New rover mission initialized.'; render(); });
