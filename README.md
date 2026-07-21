@@ -1,52 +1,23 @@
-# Mars Agentic Colony
+# Mars Rover Agentic Explorer 
 
-A small Mars colony management prototype for OpenAI Build Week. You are Mission Director: four AI faction advisors propose actions each turn, and you choose which plans to authorize. The game resolves outcomes deterministically so decisions stay understandable.
+What this project is
 
-## Core loop
+Mars GPT is a small Mars rover mission control sim. You play the role of rover commander: each sol (Martian day), AI subsystems suggest what to do, you choose which commands to trust, and the backend simulates the next day and updates the map with new terrain, rocks, and resources.
 
-1. Review colony resources, weather, map, rover, and agent proposals.
-2. Select any advisor proposals you want to accept.
-3. Advance the turn: buildings/actions apply, upkeep and weather resolve, then agents propose again.
+How Codex helped build this
 
-## Run locally
+Codex in ChatGPT Desktop was my coding partner while building Mars GPT. I used it to scaffold the frontend layout (cockpit panels, rover grid, sidebar), wire up state for the rover and map, and fix TypeScript/JavaScript errors as I iterated. It also helped generate the first version of the “next sol” simulation loop and clean up the command‑handling logic.
 
-Requires Python 3.10+.
+How GPT‑5.6 is used in the app
 
-```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-uvicorn backend.main:app --reload
-```
+GPT‑5.6 powers the agentic behavior in Mars GPT. For each sol, it runs inside Codex to produce suggestions for Navigation, Geology, Power, and Safety (where to drive, which rocks to scan, how to manage battery, how to avoid hazards). The UI shows these suggestions; the player selects a set of commands, then the backend simulates the outcome and updates the rover’s status and map for the next sol.
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). The prototype works offline using deterministic fallback proposals.
+How to run it
 
-To enable OpenAI calls, copy `.env.example` values into your shell environment before starting the server:
+Clone this repo.
 
-```bash
-export OPENAI_API_KEY="your-key-here"
-export OPENAI_MODEL="gpt-5.6-terra"
-```
+Install dependencies: npm install.
 
-`backend/main.py` contains the isolated Responses API helper and TODO comments. The requested model name is configurable, so it can be updated without changing game logic.
+Start the app: npm run dev.
 
-## GPT-5.6 Terra integration points
-
-1. `suggest_actions_with_gpt56`: each faction receives a compact state snapshot and returns 1–2 JSON action proposals.
-2. `generate_weather_event_with_gpt56`: optional event narration; numeric weather effects stay deterministic.
-3. `explain_state_with_gpt56`: Mission Control answers player questions from the current state.
-
-All three gracefully fall back if no API key is set or a response cannot be parsed.
-
-## Files
-
-- `backend/main.py` — Pydantic game models, FastAPI endpoints, deterministic simulation, and optional GPT functions.
-- `frontend/index.html` — judge-friendly single-page layout.
-- `frontend/app.js` — API calls, rendering, selections, and interaction.
-- `frontend/styles.css` — responsive Mars control-room styling.
-- `.env.example` — where to configure the OpenAI model and API key in your environment.
-
-## Build Week notes
-
-- Add your API key only through environment variables; never commit it.
-- For Devpost, capture the `/feedback` session ID from this Codex task and include it with your submission materials.
+Open http://localhost:3000 in your browser and play through a few sols by queuing AI commands and clicking “Apply Commands · Next Sol.
